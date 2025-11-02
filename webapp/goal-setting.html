@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Goal Setting — MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/config.js"></script>
+  <script src="js/auth-header.js" defer></script>
+  <style>
+    .goals-page .hero{background:linear-gradient(135deg,#6D28D9,#8B5CF6);color:#fff;padding:64px 16px}
+    .goals-page .container{max-width:1100px;margin:0 auto;padding:0 16px}
+    .goals-page h1{font-size:clamp(30px,6vw,52px);margin:0;line-height:1.1}
+    .goals-page .tag{opacity:.95;margin-top:10px}
+    .goals-page .grid{display:grid;gap:20px}
+    @media(min-width:900px){.goals-page .grid-2{grid-template-columns:1.1fr .9fr}}
+    @media(min-width:768px){.goals-page .grid-3{grid-template-columns:repeat(3,1fr)}}
+    .card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(109,40,217,.15);padding:20px}
+    .section{padding:28px 0}
+    .label{font-weight:600;margin-bottom:6px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;cursor:pointer}
+    .btn.secondary{background:#EEF2FF;color:#4338CA}
+    .field{display:flex;flex-direction:column;gap:6px;flex:1}
+    select,input[type=number]{border:1px solid #E5E7EB;border-radius:10px;padding:10px 12px;font-size:14px;width:100%}
+    .muted{color:#4B5563}
+
+    /* Progress ring */
+    .ring{--pct:0;--fg:#7C3AED;--bg:#F3E8FF;width:110px;height:110px;border-radius:50%;background:
+      conic-gradient(var(--fg) calc(var(--pct)*1%), var(--bg) 0);
+      display:grid;place-items:center;margin-right:14px}
+    .ring .inner{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;color:#4C1D95}
+
+    .goal-card{display:flex;gap:14px;align-items:center}
+    .goal-title{font-weight:700;margin:0}
+    .goal-sub{margin:2px 0 0;color:#4B5563}
+    .goal-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+
+    .quotes{display:flex;gap:10px;flex-wrap:wrap}
+    .quote{background:#F5F3FF;color:#4C1D95;border:1px dashed #C4B5FD;padding:10px 12px;border-radius:10px;font-size:13px}
+  </style>
+</head>
+<body>
+<header class="header">
+  <div class="container nav">
+    <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness" />MyWellness</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <span id="userArea"><a class="cta" href="login.html">Login / Signup</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="goals-page">
+  <section class="hero">
+    <div class="container">
+      <h1>🎯 Goal Setting</h1>
+      <p class="tag">Set achievable goals and watch your progress steadily grow.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid grid-2">
+      <div class="card">
+        <h2>Goal Setup</h2>
+        <p class="muted">Choose a category and enter your target. You can track progress and adjust anytime.</p>
+        <div class="row" style="margin-top:12px">
+          <div class="field">
+            <div class="label">Category</div>
+            <select id="goalType">
+              <option value="steps">Steps</option>
+              <option value="sleep">Sleep (hours)</option>
+              <option value="calories">Nutrition (calories)</option>
+              <option value="water">Hydration (liters)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="label">Target Value</div>
+            <input id="goalValue" type="number" min="0" step="0.1" placeholder="e.g., 8000 for steps or 2.5 for liters" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="addGoalBtn">Add Goal</button>
+          <button class="btn secondary" id="suggestBtn">Get AI Suggestions</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Motivation</h2>
+        <p class="muted">A little nudge to keep you going:</p>
+        <div id="quotes" class="quotes" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:#FAF7FF; display:none">
+    <div class="container">
+      <h2>Your Goals</h2>
+      <div id="goalsList" class="grid grid-3" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>© <span id="year"></span> MyWellness</div>
+    <div>Progress-friendly • Gentle nudges</div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const API_BASE = (window.API_BASE || 'http://localhost:3000/api');
+  function getToken(){ try{ return localStorage.getItem('authToken'); }catch{ return null; } }
+  // Require login to use goals page
+  (function guard(){ const t=getToken(); if(!t){ location.href='login.html'; } })();
+
+  const quotesEl = document.getElementById('quotes');
+  const goalsEl = document.getElementById('goalsList');
+  const addBtn = document.getElementById('addGoalBtn');
+  const suggestBtn = document.getElementById('suggestBtn');
+
+  const fmt = n => (Math.round(n*10)/10).toString();
+  const motivationalFallback = [
+    'Small steps make big changes.',
+    'Progress, not perfection.',
+    'Consistency beats intensity.',
+    'You\'re stronger than you think.',
+  ];
+
+  function renderQuotes(quotes){
+    quotesEl.innerHTML='';
+    (quotes && quotes.length? quotes : motivationalFallback).forEach(q=>{
+      const d = document.createElement('div'); d.className='quote'; d.textContent = q; quotesEl.appendChild(d);
+    });
+  }
+
+  function ring(percent){
+    const d = document.createElement('div'); d.className='ring'; d.style.setProperty('--pct', percent);
+    const inner = document.createElement('div'); inner.className='inner'; inner.textContent = percent + '%'; d.appendChild(inner);
+    return d;
+  }
+
+  function goalCard(g){
+    const wrap = document.createElement('div'); wrap.className='card goal-card';
+    wrap.appendChild(ring(Math.min(100, Math.max(0, Math.round(g.percent)))));
+    const right = document.createElement('div');
+    const title = document.createElement('p'); title.className='goal-title';
+    const name = (g.goal_name||'').toLowerCase();
+    let label = name==='steps'? 'Steps' : name==='sleep'? 'Sleep' : name==='calories'? 'Calories' : name==='water'? 'Hydration' : g.goal_name;
+    title.textContent = label + ' Goal';
+    const sub = document.createElement('p'); sub.className='goal-sub';
+    const tgt = Number(g.target_value||0), prog = Number(g.progress||0);
+    const denom = name==='water'? fmt(tgt) + ' L' : (name==='sleep'? fmt(tgt)+' h' : (name==='calories'? Math.round(tgt)+' kcal' : Math.round(tgt)));
+    const numer = name==='water'? fmt(prog) + ' L' : (name==='sleep'? fmt(prog)+' h' : (name==='calories'? Math.round(prog)+' kcal' : Math.round(prog)));
+    sub.textContent = `${numer} / ${denom}  •  ${Math.round(g.percent)}%  ${g.status? ' • '+g.status: ''}`;
+    const msg = document.createElement('div'); msg.className='muted'; msg.textContent = g.message || '';
+    const actions = document.createElement('div'); actions.className='goal-actions';
+    const upd = document.createElement('button'); upd.className='btn secondary'; upd.textContent='Update Progress';
+    upd.onclick = async ()=>{
+      const val = prompt('Enter your current progress for '+label+':', g.progress || 0);
+      if (val===null) return;
+      const t = getToken();
+      const rr = await fetch(`${API_BASE}/goals?goal_id=`+encodeURIComponent(g.goal_id)+`&progress=`+encodeURIComponent(val), {method:'PUT', headers: t? { Authorization:'Bearer '+t } : {}});
+      if (rr && (rr.status===401||rr.status===403)) { try{ localStorage.removeItem('authToken'); }catch{} location.href='login.html'; return; }
+      loadGoals();
+    };
+    const reset = document.createElement('button'); reset.className='btn secondary'; reset.textContent='Reset Goal';
+    reset.onclick = async ()=>{
+      if (!confirm('Reset/delete this goal?')) return;
+      const t = getToken();
+      const rr = await fetch(`${API_BASE}/goals?goal_id=`+encodeURIComponent(g.goal_id), {method:'DELETE', headers: t? { Authorization:'Bearer '+t } : {}});
+      if (rr && (rr.status===401||rr.status===403)) { try{ localStorage.removeItem('authToken'); }catch{} location.href='login.html'; return; }
+      loadGoals();
+    };
+    actions.appendChild(upd); actions.appendChild(reset);
+
+    right.appendChild(title); right.appendChild(sub); right.appendChild(msg); right.appendChild(actions);
+    wrap.appendChild(right);
+    return wrap;
+  }
+
+  async function loadGoals(){
+    try{
+      const t = getToken();
+      const r = await fetch(`${API_BASE}/goals`, { headers: t? { Authorization:'Bearer '+t } : {} });
+      if (r.status===401 || r.status===403){ try{ localStorage.removeItem('authToken'); }catch{} location.href='login.html'; return; }
+      if (!r.ok) throw new Error('Not ok');
+      const data = await r.json();
+      // Prefer AI motivation; fall back to quotes
+      renderQuotes((data.motivation && data.motivation.length)? data.motivation : data.quotes);
+      goalsEl.innerHTML='';
+      (data.goals||[]).forEach(g=>goalsEl.appendChild(goalCard(g)));
+      if ((data.goals||[]).length===0){ goalsEl.innerHTML = '<div class="card">No goals yet. Add your first one above.</div>'; }
+    }catch(e){
+      // Do not show a login tile here; redirect happens above on 401/403. Keep empty on other errors.
+      goalsEl.innerHTML = '';
+    }
+  }
+
+  addBtn.onclick = async ()=>{
+    const type = document.getElementById('goalType').value;
+    let val = parseFloat(document.getElementById('goalValue').value||'0');
+    // For simplicity, store as-is but name conveys meaning
+    if (!val || val<=0){ alert('Enter a positive target value'); return; }
+    const fd = new URLSearchParams(); fd.set('goal_name', type); fd.set('target_value', val);
+    const t = getToken();
+    const r = await fetch(`${API_BASE}/goals`, {method:'POST', headers:Object.assign({'Content-Type':'application/x-www-form-urlencoded'}, t? { Authorization:'Bearer '+t } : {}), body: fd.toString()});
+    if (r.status===401||r.status===403){ try{ localStorage.removeItem('authToken'); }catch{} location.href='login.html'; return; }
+    if (!r.ok){ alert('Could not create goal (login required?)'); return; }
+    document.getElementById('goalValue').value='';
+    loadGoals();
+  };
+
+  suggestBtn.onclick = async ()=>{
+    try{
+      const t = getToken();
+  const r = await fetch(`${API_BASE}/goals?action=suggest`, { headers: t? { Authorization:'Bearer '+t } : {} });
+  if (r.status===401||r.status===403){ try{ localStorage.removeItem('authToken'); }catch{} location.href='login.html'; return; }
+  if (!r.ok) throw new Error('not ok');
+      const data = await r.json();
+      if (!data.success) throw new Error('no');
+      const picks = (data.suggestions||[]);
+      if (!picks.length){ alert('No suggestions yet—log some data first.'); return; }
+      const choices = picks.map((s,i)=> `${i+1}. ${s.label}: ${fmt(s.suggested_value)}${s.goal_name==='water'? ' L': s.goal_name==='sleep'? ' h': s.goal_name==='calories'? ' kcal':''}`).join('\n');
+      const ans = prompt('Suggestions based on your recent activity:\n\n'+choices+'\n\nEnter number to apply:');
+      const idx = ans? (parseInt(ans,10)-1) : -1; if (idx<0 || idx>=picks.length) return;
+      const sel = picks[idx];
+      let value = sel.suggested_value;
+      if (sel.goal_name==='water') { /* store liters suggestion as liters; UI interprets units */ }
+      const fd = new URLSearchParams(); fd.set('goal_name', sel.goal_name); fd.set('target_value', value);
+  const pr = await fetch(`${API_BASE}/goals`, {method:'POST', headers:Object.assign({'Content-Type':'application/x-www-form-urlencoded'}, t? { Authorization:'Bearer '+t } : {}), body: fd.toString()});
+  if (pr.status===401||pr.status===403){ try{ localStorage.removeItem('authToken'); }catch{} location.href='login.html'; return; }
+  if (pr.ok) loadGoals();
+    }catch(e){ alert('Could not get suggestions (login required?)'); }
+  };
+
+  loadGoals();
+</script>
+</body>
+</html>

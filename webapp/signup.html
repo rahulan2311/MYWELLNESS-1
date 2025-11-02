@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signup - MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .card{background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(14,165,233,.12);padding:20px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+    .btn{border:none;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#6366f1,#0ea5e9);color:#fff;cursor:pointer}
+    .muted{color:#4B5563}
+  </style>
+  <script src="js/config.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness" />MyWellness</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="max-width:440px;padding:40px 16px">
+    <h1>Create Account</h1>
+    <p class="muted">Join MyWellness and start tracking your wellness today!</p>
+    <form id="signupForm" class="card" style="margin-top:12px">
+      <div class="field"><label>Name</label><input type="text" id="name" required></div>
+      <div class="field"><label>Email</label><input type="email" id="email" required></div>
+      <div class="field"><label>Password</label><input type="password" id="password" required></div>
+      <button class="btn" type="submit">Sign Up</button>
+      <div id="msg" class="muted" style="margin-top:8px"></div>
+    </form>
+    <p style="margin-top:12px">Already have an account? <a href="login.html">Login</a></p>
+  </main>
+
+  <script>
+    const API_BASE = (window.API_BASE || 'http://localhost:3000/api');
+    const form = document.getElementById('signupForm');
+    const msg = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value.trim();
+
+      if (!name || !email || !password) {
+        msg.textContent = 'Please fill in all fields.';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.textContent = data.message || 'Signup failed.';
+          return;
+        }
+        msg.textContent = 'Account created! Redirecting to login…';
+        setTimeout(() => window.location.href = 'login.html', 1500);
+      } catch (err) {
+        msg.textContent = 'Network error. Please try again.';
+      }
+    });
+  </script>
+</body>
+</html>

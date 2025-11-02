@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hostel-like Wellness Environment — MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{ --violet:#8B5CF6; --violet2:#C4B5FD; --ink:#4C1D95; --muted:#6b7280 }
+    body{background:#F8FAFF}
+    .hero{position:relative;background:linear-gradient(135deg,var(--violet),var(--violet2)); color:#fff; padding:56px 0}
+    .hero h1{font-family:'Poppins',system-ui; font-weight:800; letter-spacing:-.02em; font-size:clamp(34px,6.4vw,64px); line-height:1.06; margin:0}
+    .muted{color:#E9E4FF}
+    .grid{display:grid; gap:16px}
+    @media(min-width:980px){ .grid-2{grid-template-columns:1.1fr .9fr} .grid-3{grid-template-columns:repeat(3,1fr)} }
+    .card{background:#fff;border:1px solid #eee;border-radius:16px; padding:16px; box-shadow:0 8px 24px rgba(0,0,0,.06)}
+    .routine{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px dashed #eee}
+    .routine:last-child{border-bottom:none}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#F3E8FF;color:#4C1D95;font-weight:600;font-size:12px}
+    .feed li{margin:6px 0}
+    .pill{display:inline-block;border:1px solid #ede9fe; background:#fff; color:#4C1D95; padding:6px 10px; border-radius:999px}
+    .btn{display:inline-block; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#8B5CF6,#C4B5FD); color:#fff; border:none; cursor:pointer}
+    form .row{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    form input{width:100%; padding:10px; border:1px solid #e5e7eb; border-radius:10px}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness" />MyWellness</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a class="cta" href="login.html">Login / Signup</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Hostel-like Wellness Environment</h1>
+      <p class="muted">Build supportive routines and habits that feel natural.</p>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="grid grid-2">
+        <!-- Routine Builder / Habit Tracker -->
+        <div class="card">
+          <h3>Routine Builder</h3>
+          <form id="addRoutine">
+            <div class="row">
+              <div><input type="text" name="activity" placeholder="e.g., Morning walk" required></div>
+              <div><input type="text" name="time" placeholder="e.g., 6:30 AM"></div>
+            </div>
+            <div style="margin-top:10px"><button class="btn" type="submit">Add Routine</button></div>
+          </form>
+          <h4 style="margin-top:14px">Today's Habits</h4>
+          <div id="routineList"></div>
+        </div>
+        <!-- AI Suggestions / Community -->
+        <div class="card">
+          <h3>AI Suggestions</h3>
+          <ul id="suggestions"></ul>
+          <h3 style="margin-top:12px">Community Challenges</h3>
+          <div>
+            <form id="createChallenge" style="margin-bottom:8px">
+              <div class="row">
+                <div><input type="text" name="challenge_name" placeholder="e.g., Hydration Week" required></div>
+                <div><input type="text" name="participants" placeholder="User IDs (comma-separated)"></div>
+              </div>
+              <div style="margin-top:10px"><button class="btn" type="submit">Create Challenge</button></div>
+            </form>
+          </div>
+          <div id="challenges"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Wellness Feed</h3>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© <span id="year"></span> MyWellness</div>
+      <div>Violet theme • Smooth transitions</div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent=new Date().getFullYear();
+    async function getJson(url){ const r = await fetch(url, {credentials:'include'}); try{ return await r.json(); }catch{ return {success:false}; } }
+    async function postForm(url, fd){ const r = await fetch(url, {method:'POST', body: new URLSearchParams(fd), credentials:'include'}); try{ return await r.json(); }catch{ return {success:false}; } }
+
+    function routineItem(r){
+      const div = document.createElement('div'); div.className='routine';
+      const left = document.createElement('div'); left.innerHTML = `<b>${r.activity}</b> <span class="pill">${r.time||''}</span>`;
+      const right = document.createElement('div');
+      const btn = document.createElement('button'); btn.className='btn'; btn.style.background = r.completed? 'linear-gradient(135deg,#10B981,#34D399)' : 'linear-gradient(135deg,#8B5CF6,#C4B5FD)';
+      btn.textContent = r.completed? `Completed • 🔥 ${r.streak_count}` : 'Mark Done';
+      btn.addEventListener('click', async ()=>{ const fd=new FormData(); fd.append('action','toggle_complete'); fd.append('routine_id', r.routine_id); const j = await postForm('api/hostel', fd); if(j.success) loadRoutines(); else alert('Failed'); });
+      right.appendChild(btn); div.appendChild(left); div.appendChild(right); return div;
+    }
+
+    async function loadRoutines(){
+      const j = await getJson('api/hostel?action=routines'); const box=document.getElementById('routineList'); box.innerHTML='';
+      if(j.success && Array.isArray(j.routines)) j.routines.forEach(r=> box.appendChild(routineItem(r)));
+    }
+    async function loadSuggestions(){
+      const j = await getJson('api/hostel?action=suggest'); const ul = document.getElementById('suggestions'); ul.innerHTML='';
+      if(j.success) (j.suggestions||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=s; ul.appendChild(li); });
+    }
+    function challengeCard(c){
+      const d=document.createElement('div'); d.className='routine';
+      const label=document.createElement('div'); label.innerHTML=`<b>${c.challenge_name}</b> <span class='badge'>${(c.participants||[]).length} participants</span>`;
+      const actions=document.createElement('div');
+      const join=document.createElement('button'); join.className='btn'; join.textContent='Join'; join.addEventListener('click', async ()=>{ const fd=new FormData(); fd.append('action','join_challenge'); fd.append('challenge_id', c.challenge_id); const j=await postForm('api/hostel', fd); if(j.success){ loadChallenges(); } else alert('Failed'); });
+      const prog=document.createElement('button'); prog.className='btn'; prog.textContent='+1'; prog.style.marginLeft='8px'; prog.addEventListener('click', async ()=>{ const fd=new FormData(); fd.append('action','update_progress'); fd.append('challenge_id', c.challenge_id); fd.append('delta','1'); const j=await postForm('api/hostel', fd); if(j.success){ loadChallenges(); } else alert('Failed'); });
+      actions.appendChild(join); actions.appendChild(prog);
+      d.appendChild(label); d.appendChild(actions); return d;
+    }
+    async function loadChallenges(){
+      const j = await getJson('api/hostel?action=challenges'); const box=document.getElementById('challenges'); box.innerHTML='';
+      if(j.success && Array.isArray(j.challenges)) j.challenges.forEach(c=> box.appendChild(challengeCard(c)));
+    }
+    async function loadFeed(){
+      const j = await getJson('api/hostel?action=feed'); const ul=document.getElementById('feed'); ul.innerHTML='';
+      if(j.success) (j.feed||[]).forEach(s=>{ const li=document.createElement('li'); li.textContent=s; ul.appendChild(li); });
+    }
+
+    document.getElementById('addRoutine').addEventListener('submit', async (e)=>{
+      e.preventDefault(); const fd=new FormData(e.target); fd.append('action','add_routine'); const j=await postForm('api/hostel', fd); if(j.success){ e.target.reset(); loadRoutines(); } else alert('Failed');
+    });
+    document.getElementById('createChallenge').addEventListener('submit', async (e)=>{
+      e.preventDefault(); const fd=new FormData(e.target); fd.append('action','create_challenge'); const j=await postForm('api/hostel', fd); if(j.success){ e.target.reset(); loadChallenges(); } else alert('Failed');
+    });
+
+    // Initial
+    loadRoutines(); loadSuggestions(); loadChallenges(); loadFeed();
+  </script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mental Wellness Tracking • MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .hero {position:relative;background: linear-gradient(135deg,#8B5CF6,#C4B5FD); color:#fff; padding:72px 20px; overflow:hidden}
+    .hero.animate{background-size:200% 200%;animation:gradShift 12s ease infinite}
+    @keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .blob{position:absolute;border-radius:50%;filter:blur(30px);opacity:.35}
+    .blob.b1{width:240px;height:240px;background:#7C3AED;top:-40px;right:8%}
+    .blob.b2{width:320px;height:320px;background:#C4B5FD;bottom:-80px;left:5%}
+    .container {max-width:1100px;margin:0 auto;padding:0 16px;}
+    .grid {display:grid;gap:24px;}
+    @media(min-width: 768px){ .grid-2 {grid-template-columns:1fr 1fr;} }
+    .card {background:rgba(255,255,255,.92);backdrop-filter:saturate(140%) blur(6px);border-radius:16px;box-shadow:0 10px 30px rgba(139,92,246,.15);padding:20px;opacity:0;transform:translateY(8px);transition:opacity .5s ease, transform .5s ease}
+    .card.reveal-show{opacity:1;transform:none}
+    .btn {display:inline-block;border:none;border-radius:999px;padding:12px 20px;color:#fff;background:linear-gradient(135deg,#8B5CF6,#C4B5FD);cursor:pointer;transition:transform .15s ease, box-shadow .15s ease;}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(139,92,246,.25)}
+    .muted{opacity:.85}
+    .emoji-option{font-size:20px}
+    .mood-chooser{display:flex;gap:10px;flex-wrap:wrap}
+    .mood-btn{border:none;border-radius:12px;padding:10px 12px;background:#F8F5FF;cursor:pointer;font-size:18px;display:flex;align-items:center;gap:8px;transition:transform .12s, box-shadow .12s}
+    .mood-btn .label{font-size:14px;color:#4C1D95}
+    .mood-btn:hover{transform:translateY(-1px)}
+    .mood-btn.active{box-shadow:0 0 0 3px rgba(124,58,237,.25);background:#EFE7FF}
+    .range-wrap{position:relative;display:flex;align-items:center;gap:10px}
+    .range-wrap input[type=range]{flex:1}
+    .bubble{position:absolute;top:-28px;background:#5B21B6;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;transform:translateX(-50%)}
+    .flex{display:flex;gap:12px;align-items:center}
+    .section-title{margin:16px 0 8px}
+    .tips {position:relative;overflow:hidden}
+    .tips .tip{transition:opacity .5s ease;}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{background:#F3E8FF;color:#4C1D95;border-radius:999px;padding:6px 10px;font-size:12px}
+    .table-wrap{max-height:380px;overflow:auto;border-radius:12px;border:1px solid #eee}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px 12px;border-bottom:1px solid #f0f0f0;text-align:left}
+    tr:nth-child(even){background:#fafafa}
+    .tabs{display:flex;gap:8px;margin-bottom:10px}
+    .tab{border:none;border-radius:999px;padding:8px 12px;background:#F3E8FF;color:#4C1D95;cursor:pointer}
+    .tab.active{background:#8B5CF6;color:#fff}
+    .streak{display:flex;align-items:center;gap:16px}
+    .streak .ring{width:92px;height:92px}
+    #confetti{position:fixed;inset:0;pointer-events:none}
+    /* Classy table styling */
+    .table-wrap.classy thead th{position:sticky;top:0;background:linear-gradient(135deg,#F3E8FF,#DDD6FE);color:#4C1D95}
+    .table-wrap.classy tbody tr:hover{background:#F8F5FF}
+  /* Tiles */
+  .tiles{display:grid;gap:24px}
+  @media(min-width:768px){ .tiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .tile{display:block;background:#fff;border-radius:16px;padding:24px 20px;box-shadow:0 14px 36px rgba(124,58,237,.14);border:1px solid #ede9fe;text-decoration:none;color:#4C1D95;transition:transform .18s ease, box-shadow .18s ease}
+  .tile:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(124,58,237,.2)}
+  .tile .icon{font-size:28px;margin-right:10px}
+  .tile .name{font-weight:700;font-size:18px}
+  .tile .desc{font-size:14px;opacity:.95;color:#6B21A8}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="container flex" style="justify-content:space-between; padding:16px 0;">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness"/>MyWellness</a>
+      <div id="greeting" class="muted">Hi, there 👋</div>
+    </nav>
+  </header>
+  <main>
+    <section class="hero animate">
+      <div class="container">
+        <h1>Track Your Mind. Understand Yourself.</h1>
+        <p class="muted">Your daily mood and thought tracker to help you stay emotionally balanced.</p>
+        <div class="flex">
+          <button id="startBtn" class="btn" type="button">Start Logging</button>
+          <button id="breathBtn" class="btn" type="button" style="background:linear-gradient(135deg,#6D28D9,#8B5CF6)">Start Breathing</button>
+        </div>
+      </div>
+      <div class="blob b1"></div><div class="blob b2"></div>
+    </section>
+
+    
+
+    <section class="container" id="logSection" style="margin-top:28px;">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2 class="section-title">Daily Mood Logging</h2>
+          <form id="moodForm" class="grid" style="grid-template-columns:1fr;">
+            <label>Date
+              <input type="date" id="log_date" name="log_date" required />
+            </label>
+            <label>Mood</label>
+            <div class="mood-chooser" id="moodChooser" role="group" aria-label="Mood">
+              <button class="mood-btn" type="button" data-value="5">🤩 <span class="label">Excited</span></button>
+              <button class="mood-btn" type="button" data-value="4">😊 <span class="label">Happy</span></button>
+              <button class="mood-btn" type="button" data-value="3">😌 <span class="label">Calm</span></button>
+              <button class="mood-btn" type="button" data-value="2">😢 <span class="label">Sad</span></button>
+              <button class="mood-btn" type="button" data-value="1">😖 <span class="label">Stressed</span></button>
+            </div>
+            <input type="hidden" id="mood" name="mood" />
+            <div class="flex" style="margin:8px 0 12px">
+              <button id="moodCheckBtn" type="button" class="btn" style="background:linear-gradient(135deg,#7C3AED,#8B5CF6)">Check Mood</button>
+              <span id="moodCheckMsg" class="muted"></span>
+            </div>
+            <label class="flex">Stress Level</label>
+            <div class="range-wrap">
+              <input type="range" id="stress_level" name="stress_level" min="1" max="10" value="5" />
+              <output class="bubble" id="stressBubble">5</output>
+            </div>
+            <label>Notes / Thoughts
+              <textarea id="notes" name="notes" rows="4" placeholder="How are you feeling today? (optional)"></textarea>
+            </label>
+            <input type="hidden" name="activity" value="Mental Wellness" />
+            <div class="flex" style="justify-content:space-between;">
+              <button class="btn" type="submit">Log Mood</button>
+              <span id="formStatus" class="muted"></span>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Motivational Quote</h2>
+          <p id="quote" class="muted" style="font-size:18px"></p>
+          <small id="quoteSrc" class="muted"></small>
+          <div class="chips" style="margin-top:16px">
+            <span class="chip">Mindfulness</span>
+            <span class="chip">Gratitude</span>
+            <span class="chip">Self-care</span>
+            <span class="chip">Balance</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <section class="container" id="chartsSection" style="margin-top:28px;">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2 class="section-title">Mood Trend (7 days)</h2>
+          <canvas id="moodChart" height="150"></canvas>
+        </div>
+        <div class="card">
+          <h2 class="section-title">Stress Level Average</h2>
+          <canvas id="stressChart" height="150"></canvas>
+        </div>
+      </div>
+      <div class="card" style="margin-top:24px;">
+        <h2 class="section-title">Mood Trend (3D style)</h2>
+        <canvas id="mood3dChart" height="220"></canvas>
+      </div>
+      <div class="grid" style="margin-top:24px; grid-template-columns:1fr;">
+        <div class="card">
+          <h2 class="section-title">Your Streak</h2>
+          <div class="streak">
+            <svg class="ring" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#8B5CF6"/>
+                  <stop offset="100%" stop-color="#6D28D9"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="60" r="50" stroke="#EEE" stroke-width="12" fill="none"/>
+              <circle id="streakArc" cx="60" cy="60" r="50" stroke="url(#grad)" stroke-width="12" fill="none" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314" stroke-dashoffset="314"/>
+              <text id="streakText" x="60" y="68" text-anchor="middle" fill="#4C1D95" font-size="22">0d</text>
+            </svg>
+            <div>
+              <div class="muted">Consecutive days logged</div>
+              <div id="streakLabel" style="font-weight:600;font-size:18px">Keep going!</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="insightsSection">
+          <h2 class="section-title">Personalized Insights</h2>
+          <ul id="insights" class="muted"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="margin-top:28px;">
+      <div class="grid grid-2">
+        <div class="card tips">
+          <h2 class="section-title">Mental Wellness Tips</h2>
+          <div id="tips"></div>
+        </div>
+        <div class="card" id="moodLogSection">
+          <h2 class="section-title">Mood Log</h2>
+          <div class="flex" style="justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-filter="recent" role="tab">Recent</button>
+              <button class="tab" data-filter="week" role="tab">Week</button>
+              <button class="tab" data-filter="all" role="tab">All</button>
+            </div>
+            <input id="logSearch" type="search" placeholder="Search notes…" style="flex:1;max-width:260px;padding:8px 10px;border:1px solid #E5E7EB;border-radius:8px"/>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Mood</th><th>Stress</th><th>Notes</th></tr></thead>
+              <tbody id="logsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:24px;">
+        <h2 class="section-title">Mental Health Tips (Table)</h2>
+        <div class="table-wrap classy">
+          <table>
+            <thead>
+              <tr><th>Tip</th><th>Category</th><th>Time</th><th>Source</th></tr>
+            </thead>
+            <tbody id="tipsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="container" style="margin:36px auto; text-align:center">
+      <blockquote class="muted" style="font-size:18px;">“Your mind deserves the same care as your body.”</blockquote>
+      <div style="margin-top:12px" class="flex" role="group" aria-label="Actions">
+        <a class="btn" href="dashboard.html">Back to Dashboard</a>
+        <a class="btn" href="log.html">Go to Physical Wellness Tracking</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/script.js"></script>
+  <script>
+    // Helpers
+    const $ = (s, c=document) => c.querySelector(s);
+    const moodMap = {1:'Stressed 😖',2:'Sad 😢',3:'Calm 😌',4:'Happy 😊',5:'Excited 🤩'};
+    const positiveSet = new Set([3,4,5]);
+
+    function today(){
+      const d = new Date();
+      const m = `${d.getMonth()+1}`.padStart(2,'0');
+      const dd = `${d.getDate()}`.padStart(2,'0');
+      return `${d.getFullYear()}-${m}-${dd}`;
+    }
+
+    function truncate(s, n=80){ if(!s) return ''; return s.length>n? s.slice(0,n)+'…' : s; }
+
+    function toast(msg, ok=true){ const el=$('#formStatus'); el.textContent = msg; el.style.color = ok? '#16a34a':'#b91c1c'; setTimeout(()=>{el.textContent='';}, 3000); }
+
+    // Scroll reveal
+    function initReveal(){
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('reveal-show'); io.unobserve(e.target)} })
+      },{threshold:.12});
+      document.querySelectorAll('.card').forEach(el=> io.observe(el));
+    }
+
+    async function fetchJSON(url, opts){
+      const r = await fetch(url, opts);
+      if(r.status===401||r.status===403){ window.location.href='login.html'; return; }
+      if(!r.ok) throw new Error('Request failed');
+      return r.json();
+    }
+
+    function buildFormBody(fd){
+      return new URLSearchParams([...fd.entries()]).toString();
+    }
+
+    // Charts
+    let moodChart, stressChart;
+    function renderMoodChart(points){
+      const ctx = $('#moodChart').getContext('2d');
+      const labels = points.map(p=>p.log_date || p.date);
+      const data = points.map(p=> p.mood_score ?? p.moodScore ?? 0);
+      moodChart && moodChart.destroy();
+      moodChart = new Chart(ctx, {
+        type:'line',
+        data:{ labels, datasets:[{ label:'Mood', data, borderColor:'#5B21B6', backgroundColor:'rgba(91,33,182,.20)', fill:true, tension:.35, pointBackgroundColor:'#7C3AED'}] },
+        options:{
+          plugins:{ legend:{ labels:{ color:'#4C1D95' } } },
+          scales:{
+            x:{ ticks:{ color:'#4C1D95' }, grid:{ color:'rgba(76,29,149,.08)'} },
+            y:{ min:1, max:5, ticks:{ stepSize:1, color:'#4C1D95' }, grid:{ color:'rgba(76,29,149,.08)'} }
+          }
+        }
+      });
+    }
+    // Faux-3D mood chart (bar with gradient + shadow)
+    let mood3dChart;
+    const shadowPlugin = {
+      id:'barShadow',
+      beforeDatasetsDraw(chart, args, pluginOptions){
+        const {ctx, chartArea, scales} = chart;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#4C1D95';
+        meta.data.forEach(bar=>{
+          const {x, y, base} = bar.getProps(['x','y','base'], true);
+          const w = bar.width;
+          const h = base - y;
+          ctx.fillRect(x - w/2 + 6, y + 6, w, h); // offset shadow
+        });
+        ctx.restore();
+      }
+    };
+    function renderMood3DChart(points){
+      const el = document.getElementById('mood3dChart'); if(!el) return;
+      const ctx = el.getContext('2d');
+      const labels = points.map(p=>p.log_date || p.date);
+      const data = points.map(p=> p.mood_score ?? p.moodScore ?? 0);
+      const grad = ctx.createLinearGradient(0,0,0,220);
+      grad.addColorStop(0,'#C4B5FD'); grad.addColorStop(1,'#8B5CF6');
+      mood3dChart && mood3dChart.destroy();
+      mood3dChart = new Chart(ctx, {
+        type:'bar',
+        data:{ labels, datasets:[{ data, backgroundColor:grad, borderRadius:8, borderSkipped:false }]},
+        options:{
+          plugins:{ legend:{ display:false } },
+          scales:{
+            x:{ ticks:{ color:'#4C1D95' }, grid:{ display:false } },
+            y:{ min:1, max:5, ticks:{ stepSize:1, color:'#4C1D95' }, grid:{ color:'rgba(76,29,149,.08)' } }
+          }
+        },
+        plugins:[shadowPlugin]
+      });
+    }
+    function renderStressChart(logs){
+      const last7 = logs.slice(0,7).filter(l=> l.stress_level!=null);
+      const avg = last7.length? (last7.reduce((a,b)=>a+Number(b.stress_level),0)/last7.length) : null;
+      const ctx = $('#stressChart').getContext('2d');
+      stressChart && stressChart.destroy();
+      const data = { labels:['Avg Stress (7d)'], datasets:[{ data:[avg??0], backgroundColor: avg? 'rgba(91,33,182,.30)' : '#eee', borderColor:'#5B21B6'}] };
+      stressChart = new Chart(ctx, {
+        type:'bar', data,
+        options:{ plugins:{ legend:{ display:false }}, scales:{ x:{ ticks:{ color:'#4C1D95' }, grid:{ color:'rgba(76,29,149,.08)'} }, y:{ min:0, max:10, ticks:{ stepSize:2, color:'#4C1D95' }, grid:{ color:'rgba(76,29,149,.08)'} } } }
+      });
+    }
+
+    function renderInsights(list){
+      const ul = $('#insights'); ul.innerHTML='';
+      if(!list || !list.length){ list = ["Keep logging daily—personalized insights will appear here soon."]; }
+      list.slice(0,3).forEach(t=>{ const li=document.createElement('li'); li.textContent='💡 '+t; ul.appendChild(li); });
+    }
+
+    function renderTable(logs){
+      const tb = $('#logsTable'); tb.innerHTML='';
+      logs.forEach(l=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${l.log_date}</td><td>${moodMap[l.mood]||l.mood}</td><td>${l.stress_level??''}</td><td title="${(l.notes||'').replace(/\"/g,'\"')}">${truncate(l.notes||'')}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    function computeStreak(logs){
+      if(!logs || !logs.length) return 0;
+      const seen = new Set(logs.map(l=>l.log_date));
+      let d = new Date();
+      let streak = 0;
+      for(let i=0;i<365;i++){
+        const m = `${(d.getMonth()+1)}`.padStart(2,'0');
+        const dd = `${d.getDate()}`.padStart(2,'0');
+        const key = `${d.getFullYear()}-${m}-${dd}`;
+        if(seen.has(key)) { streak++; d.setDate(d.getDate()-1); }
+        else break;
+      }
+      return streak;
+    }
+
+    function updateStreak(streak){
+      const total = 7;
+      const frac = Math.max(0, Math.min(1, streak/total));
+      const C = 2*Math.PI*50;
+      const off = C * (1 - frac);
+      $('#streakArc').setAttribute('stroke-dashoffset', off.toFixed(1));
+      $('#streakText').textContent = `${streak}d`;
+      $('#streakLabel').textContent = streak>=3 ? 'Great consistency!' : 'Keep going!';
+    }
+
+    async function refreshData(){
+      try{
+        const data = await fetchJSON('log');
+        const trend = (data.moodTrend||[]).slice(-7);
+        renderMoodChart(trend);
+        renderMood3DChart(trend);
+        renderStressChart(data.latestLogs||[]);
+        window.__logs = data.latestLogs||[];
+        filterAndRender(window.__logs, applyTableFilterMode);
+        updateStreak(computeStreak(window.__logs));
+        // insights
+        try{ const ins = await fetchJSON('insights'); renderInsights(ins.insights||ins || []);}catch{ renderInsights([]); }
+      }catch(e){ /* show empty states silently */ }
+    }
+
+    const ALL_TIPS = [
+      { t:'🧘 Practice deep breathing for 5 minutes daily.', u:'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/' },
+      { t:'📖 Journal three things you’re grateful for.', u:'https://www.health.harvard.edu/healthbeat/giving-thanks-can-make-you-happier' },
+      { t:'☀️ Take a 10‑minute sunlight break.', u:'https://www.who.int/news-room/fact-sheets/detail/physical-activity' },
+      { t:'🚶 Go for a short mindful walk.', u:'https://www.cdc.gov/physicalactivity/basics/index.htm' },
+      { t:'💧 Drink a glass of water mindfully.', u:'https://www.cdc.gov/healthyweight/healthy_eating/water-and-healthier-drinks.html' },
+      { t:'🎧 Listen to calming music for 10 minutes.', u:'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health' },
+      { t:'💬 Share your feelings with someone you trust.', u:'https://www.who.int/initiatives/mental-health-atlas' },
+      { t:'📵 Take a 15‑minute screen detox.', u:'https://www.cdc.gov/physicalactivity/basics/adding-pa/activities/index.htm' },
+      { t:'🛏️ Prepare a gentle wind‑down before bed.', u:'https://www.cdc.gov/sleep/about_sleep/sleep_hygiene.html' },
+      { t:'🧩 Do a relaxing hobby for 15 minutes.', u:'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health' },
+      { t:'🧠 Reframe one negative thought with kindness.', u:'https://www.nhs.uk/mental-health/self-help/tips-and-support/10-stress-busters/' },
+      { t:'😌 Try a 4‑7‑8 breathing cycle (5 reps).', u:'https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/' },
+      { t:'🧴 Stretch your neck and shoulders slowly.', u:'https://www.cdc.gov/physicalactivity/basics/adding-pa/activities/index.htm' },
+      { t:'🌿 Notice five things you can see (grounding).', u:'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health' },
+      { t:'🕯️ Focus on a candle flame for 2 minutes.', u:'https://www.nhs.uk/mental-health/self-help/tips-and-support/10-stress-busters/' },
+      { t:'📅 Plan one small joy for tomorrow.', u:'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health' },
+      { t:'🧑‍🍳 Prepare a simple nourishing snack.', u:'https://www.cdc.gov/healthyweight/healthy_eating/index.html' },
+      { t:'🧍 Pause and do a quick body scan.', u:'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health' },
+      { t:'🖊️ Write a kind note to yourself.', u:'https://www.nhs.uk/mental-health/self-help/tips-and-support/10-stress-busters/' },
+      { t:'🤍 Hand-on-heart breathing for one minute.', u:'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health' }
+    ];
+
+    function mulberry32(a){
+      return function(){
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+    }
+
+    function pickDailyTips(n=5){
+      const d = new Date();
+      const key = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+      const seed = Array.from(key).reduce((a,c)=>a + c.charCodeAt(0), 0);
+      const rng = mulberry32(seed);
+      const idx = ALL_TIPS.map((_,i)=>i);
+      // Fisher-Yates partial shuffle to get first n unique indices
+      for(let i=0;i<n && i<idx.length;i++){
+        const j = i + Math.floor(rng() * (idx.length - i));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      return idx.slice(0, n).map(i=>ALL_TIPS[i]);
+    }
+
+    function renderDailyTips(){
+      const container = document.getElementById('tips');
+      container.innerHTML = '';
+      const tips = pickDailyTips(5);
+      tips.forEach(item=>{
+        const div = document.createElement('div');
+        div.className = 'tip';
+        div.style.background = '#F8F5FF';
+        div.style.borderRadius = '12px';
+        div.style.padding = '12px 14px';
+        div.style.marginBottom = '10px';
+        const a = document.createElement('a');
+        a.href = item.u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = item.t; a.style.textDecoration = 'none'; a.style.color = '#4C1D95';
+        div.appendChild(a);
+        container.appendChild(div);
+      });
+    }
+    function renderTipsTable(){
+      const el = document.getElementById('tipsTable'); if(!el) return;
+      el.innerHTML = '';
+      const tips = pickDailyTips(5);
+      const derive = (t)=>{
+        const s = t.toLowerCase();
+        if(s.includes('breath')||s.includes('exhale')||s.includes('inhale')) return 'Breathing';
+        if(s.includes('walk')||s.includes('stretch')||s.includes('sunlight')) return 'Movement';
+        if(s.includes('journal')||s.includes('gratitude')||s.includes('write')) return 'Reflection';
+        if(s.includes('sleep')||s.includes('bed')) return 'Sleep';
+        return 'Wellness';
+      }
+      const timeFor = (t)=> s=> s.includes('10')||s.includes('15')? '10–15 min' : s.includes('1 minute')||s.includes('one minute')? '1 min' : '5 min';
+      tips.forEach(item=>{
+        const tr = document.createElement('tr');
+        const a = `<a href="${item.u}" target="_blank" rel="noopener noreferrer" style="color:#4C1D95;text-decoration:none">${item.t}</a>`;
+        tr.innerHTML = `<td>${a}</td><td>${derive(item.t)}</td><td>${timeFor(item.t)(item.t.toLowerCase())}</td><td><a href="${item.u}" target="_blank" rel="noopener noreferrer">Source</a></td>`;
+        el.appendChild(tr);
+      });
+    }
+
+    function setGreeting(){
+      try{ const name = localStorage.getItem('displayName'); if(name) $('#greeting').textContent = `Hi, ${name} 👋`; }catch{}
+    }
+
+    async function fetchInternetQuote(){
+      try{
+        const r = await fetch('https://api.quotable.io/random?tags=health|inspirational');
+        if(!r.ok) throw new Error('bad');
+        const q = await r.json();
+        $('#quote').textContent = `“${q.content}” — ${q.author}`;
+        $('#quoteSrc').innerHTML = 'Source: <a href="https://api.quotable.io" target="_blank" rel="noopener noreferrer">Quotable</a>';
+      }catch{
+        // Fallback
+        const quotes = [
+          'Health is a state of complete physical, mental and social well-being. — WHO',
+          'A healthy outside starts from the inside. — Robert Urich',
+          'Take care of your body. It’s the only place you have to live. — Jim Rohn',
+          'Self-care is how you take your power back.'
+        ];
+        $('#quote').textContent = quotes[Math.floor(Math.random()*quotes.length)];
+        $('#quoteSrc').textContent = '';
+      }
+    }
+
+    function initMoodChooser(){
+      const chooser = $('#moodChooser'); const hidden = $('#mood');
+      chooser.addEventListener('click', (e)=>{
+        const btn = e.target.closest('.mood-btn'); if(!btn) return;
+        chooser.querySelectorAll('.mood-btn').forEach(b=> b.classList.remove('active'));
+        btn.classList.add('active');
+        hidden.value = btn.dataset.value;
+      });
+    }
+
+    function positionBubble(range, bubble){
+      const val = Number(range.value);
+      const min = Number(range.min)||1; const max = Number(range.max)||10;
+      const percent = (val - min) / (max - min);
+      bubble.textContent = val;
+      const rect = range.getBoundingClientRect();
+      const parent = range.parentElement.getBoundingClientRect();
+      bubble.style.left = (rect.left - parent.left + percent*rect.width) + 'px';
+      range.style.background = `linear-gradient(90deg,#8B5CF6 ${percent*100}%, #eee ${percent*100}%)`;
+    }
+
+    function initStressBubble(){
+      const r = $('#stress_level'); const b = $('#stressBubble');
+      const update = ()=> positionBubble(r,b);
+      update();
+      window.addEventListener('resize', update);
+      r.addEventListener('input', update);
+    }
+
+    function launchConfetti(duration=1200){
+      let canvas = document.getElementById('confetti');
+      if(!canvas){ canvas = document.createElement('canvas'); canvas.id='confetti'; document.body.appendChild(canvas); }
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = window.innerWidth; const h = canvas.height = window.innerHeight;
+      const N = 120; const parts = Array.from({length:N},()=>({
+        x: Math.random()*w, y: -20 - Math.random()*h, r: 2+Math.random()*4,
+        c: ['#8B5CF6','#6D28D9','#C4B5FD','#7C3AED'][Math.floor(Math.random()*4)],
+        vy: 2+Math.random()*3, vx: -1+Math.random()*2
+      }));
+      let start = performance.now();
+      function tick(t){
+        const elapsed = t - start; if(elapsed>duration){ ctx.clearRect(0,0,w,h); return; }
+        ctx.clearRect(0,0,w,h);
+        parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); if(p.y>h+10) p.y=-10; });
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function initBreathing(){
+      const btn = document.getElementById('breathBtn');
+      if(!btn) return;
+      let overlay = document.getElementById('breathOverlay');
+      if(!overlay){
+        overlay = document.createElement('div');
+        overlay.id = 'breathOverlay';
+        overlay.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:50';
+          overlay.innerHTML = `<div style="background:#fff;border-radius:16px;padding:20px 24px;min-width:280px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)">
+              <h3 style="margin-top:0;color:#4C1D95">1‑Minute Breathing</h3>
+              <div id="breathCircle" style="width:140px;height:140px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 30% 30%, #C4B5FD, #8B5CF6)"></div>
+              <div class="muted" id="breathCue">Inhale…</div>
+              <div style="margin-top:12px"><button id="breathClose" class="btn">Close</button></div>
+            </div>`;
+        document.body.appendChild(overlay);
+      }
+      let timer;
+      function animate(){
+        const c = document.getElementById('breathCircle'); const cue = document.getElementById('breathCue');
+        let phase = 0;
+        function step(){
+          if(phase===0){ c.style.transition='transform 4s ease'; c.style.transform='scale(1.15)'; cue.textContent='Inhale…'; phase=1; timer=setTimeout(step,4000); }
+          else if(phase===1){ cue.textContent='Hold…'; phase=2; timer=setTimeout(step,2000); }
+          else { c.style.transition='transform 6s ease'; c.style.transform='scale(1)'; cue.textContent='Exhale…'; phase=0; timer=setTimeout(step,6000); }
+        }
+        step();
+      }
+      btn.addEventListener('click', ()=>{ overlay.style.display='flex'; animate(); });
+      overlay.addEventListener('click', (e)=>{ if(e.target===overlay) { overlay.style.display='none'; clearTimeout(timer);} });
+      document.addEventListener('click', (e)=>{ if(e.target && e.target.id==='breathClose'){ overlay.style.display='none'; clearTimeout(timer);} });
+    }
+
+    // Table filtering helpers
+    let applyTableFilterMode = 'recent';
+    function filterAndRender(allLogs, mode){
+      let filtered = allLogs;
+      if(mode==='recent') filtered = allLogs.slice(0,10);
+      else if(mode==='week'){
+        const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-7);
+        filtered = allLogs.filter(l=> new Date(l.log_date) >= cutoff);
+      }
+      renderTable(filtered);
+      applyLogSearch();
+    }
+
+    function applyLogSearch(){
+      const inp = document.getElementById('logSearch'); if(!inp) return;
+      const q = (inp.value||'').toLowerCase();
+      document.querySelectorAll('#logsTable tr').forEach(tr=>{
+        if(!q){ tr.style.display=''; return; }
+        const note = (tr.cells[3]?.textContent||'').toLowerCase();
+        tr.style.display = note.includes(q) ? '' : 'none';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', ()=>{
+      $('#log_date').value = today();
+      setGreeting(); fetchInternetQuote(); renderDailyTips(); renderTipsTable(); refreshData();
+      initReveal(); initMoodChooser(); initStressBubble(); initBreathing();
+      $('#startBtn').addEventListener('click', ()=> document.getElementById('logSection').scrollIntoView({behavior:'smooth'}));
+      const tileMind = document.getElementById('tileMindfulness');
+      if(tileMind){ tileMind.addEventListener('click', (e)=>{ e.preventDefault(); const b=document.getElementById('breathBtn'); if(b){ b.click(); } }); }
+      // Smooth scroll for tile anchors and highlight target
+      document.querySelectorAll('.tile[href^="#"]').forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          const href = a.getAttribute('href'); if(href==="#") return; e.preventDefault();
+          const target = document.querySelector(href);
+          if(target){ target.scrollIntoView({behavior:'smooth', block:'start'});
+            const card = target.closest('.card') || target;
+            try{ card.animate([{boxShadow:'0 0 0 rgba(0,0,0,0)', backgroundColor:'#F8F5FF'},{},{}], {duration:900}); }catch{}
+          }
+        });
+      });
+      const moodCheckBtn = document.getElementById('moodCheckBtn');
+      if(moodCheckBtn){ moodCheckBtn.addEventListener('click', ()=>{
+        const v = Number(document.getElementById('mood').value||0);
+        const msg = document.getElementById('moodCheckMsg');
+        if(!v){ msg.textContent = 'Pick a mood above to check.'; msg.style.color = '#6B7280'; return; }
+        let text = '', color = '#4C1D95';
+        if(v>=5){ text='You’re feeling fantastic—capture this energy! Try a gratitude note.'; color='#16a34a'; }
+        else if(v>=4){ text='Good vibes—keep it going with a short walk or stretch.'; color='#10b981'; }
+        else if(v===3){ text='Calm and steady—maybe a 2‑minute breathing break.'; color='#4C1D95'; }
+        else if(v===2){ text='A bit low—be gentle with yourself. A kind note can help.'; color='#d97706'; }
+        else { text='Stressed—try one minute of slow breathing. You’ve got this.'; color='#b91c1c'; }
+        msg.textContent = text; msg.style.color = color;
+      }); }
+      $('#moodForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        // Ensure required fields
+        if(!fd.get('mood')){ toast('Please select a mood.', false); return; }
+        const body = buildFormBody(fd);
+        try{
+          const r = await fetch('log', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body });
+          if(r.status===401||r.status===403){ window.location.href='login.html'; return; }
+          if(!r.ok) throw new Error('bad');
+          toast('✨ Mood logged successfully! Keep it up.');
+          launchConfetti();
+          // reset mood and notes; keep date/stress positions
+          $('#mood').value=''; $('#notes').value='';
+          document.querySelectorAll('.mood-btn').forEach(b=> b.classList.remove('active'));
+          await refreshData();
+        }catch(err){ toast('We couldn\'t log that right now. Please try again.', false); }
+      });
+
+      // Tabs for table
+      document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', (e)=>{
+        document.querySelectorAll('.tab').forEach(x=> x.classList.remove('active'));
+        e.currentTarget.classList.add('active');
+        const mode = e.currentTarget.dataset.filter;
+        applyTableFilterMode = mode;
+        if(window.__logs){ filterAndRender(window.__logs, mode); }
+      }));
+      const logSearch = document.getElementById('logSearch');
+      if(logSearch){ logSearch.addEventListener('input', ()=>{ if(window.__logs){ filterAndRender(window.__logs, applyTableFilterMode); } }); }
+    });
+  </script>
+</body>
+</html>

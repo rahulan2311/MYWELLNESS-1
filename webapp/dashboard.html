@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:10px 16px;background:linear-gradient(135deg,#6366f1,#0ea5e9);color:#fff;cursor:pointer}
+    .muted{color:#4B5563}
+  </style>
+  <script src="js/config.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness" />MyWellness</a>
+      <nav class="nav-links">
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <button id="logoutBtn" class="cta" style="margin-left:10px">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding:24px 16px">
+    <h1>Dashboard</h1>
+    <div id="welcome" class="muted">Loading...</div>
+    <div style="margin-top:16px">
+      <a class="btn" href="services.html">Explore Services</a>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = (window.API_BASE || 'http://localhost:3000/api');
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+    async function loadUser(){
+      try{
+        const r = await fetch(`${API_BASE}/userdata`, { headers:{ Authorization: 'Bearer ' + token } });
+        if (!r.ok){
+          localStorage.removeItem('authToken');
+          return window.location.href = 'login.html';
+        }
+        const data = await r.json();
+        const nameOrEmail = data.name || data.email || 'user';
+        document.getElementById('welcome').textContent = `Welcome, ${nameOrEmail}!`;
+      }catch(e){
+        document.getElementById('welcome').textContent = 'Offline or server unavailable.';
+      }
+    }
+    loadUser();
+
+    document.getElementById('logoutBtn').onclick = () => {
+      localStorage.removeItem('authToken');
+      window.location.href = 'login.html';
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Log Wellness — MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header class="header">
+  <div class="container nav">
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness" />MyWellness</a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a class="cta" href="dashboard.html">Dashboard</a>
+    </nav>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container">
+  <h2>Log your wellness</h2>
+    <form id="logForm" class="form mt-2">
+      <div class="field">
+        <label class="label">Date</label>
+        <input class="input" type="date" name="log_date" required />
+      </div>
+      <div class="field">
+        <label class="label">Mood</label>
+        <select class="select" name="mood" required>
+          <option value="5">😊 Happy</option>
+          <option value="3" selected>😐 Neutral</option>
+          <option value="4">🙂 Calm</option>
+          <option value="2">😟 Anxious</option>
+          <option value="2">😥 Stressed</option>
+          <option value="1">☹️ Sad</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label">Activity</label>
+        <input class="input" type="text" name="activity" placeholder="e.g., Jogging, Gym, Yoga" required />
+      </div>
+      <div class="field">
+        <label class="label">Duration (minutes)</label>
+        <input class="input" type="number" name="activity_duration" placeholder="e.g., 30" min="0" step="1" />
+      </div>
+      <div class="field">
+        <label class="label">Daily Journal</label>
+        <textarea name="notes" placeholder="How are you feeling today?"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="label">Sleep (hours)</label>
+          <input class="input" type="number" name="sleep_hours" placeholder="e.g., 7.5" min="0" step="0.1" />
+        </div>
+        <div class="field">
+          <label class="label">Set reminder (local)</label>
+          <input class="input" type="time" id="reminderTime" />
+          <small>We'll remind you locally at this time.</small>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <h3>BMI Calculator</h3>
+        <div class="grid-3">
+          <div class="field">
+            <label class="label">Height (cm)</label>
+            <input class="input" type="number" name="height_cm" id="height_cm" placeholder="e.g., 170" min="0" step="0.1" />
+          </div>
+          <div class="field">
+            <label class="label">Weight (kg)</label>
+            <input class="input" type="number" name="weight_kg" id="weight_kg" placeholder="e.g., 65" min="0" step="0.1" />
+          </div>
+          <div class="field">
+            <label class="label">BMI</label>
+            <input class="input" type="number" name="bmi" id="bmi" placeholder="Auto" readonly />
+            <small id="bmiCat"></small>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save Log</button>
+        <a class="btn btn-outline" href="dashboard.html">Back to Dashboard</a>
+      </div>
+      <div id="logOut" class="mt-2"></div>
+      <div class="mt-2">
+        <strong>Daily Affirmation:</strong> <span id="affirmation"></span>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>© <span id="year"></span> MyWellness</div>
+    <div>Daily logs fuel your insights</div>
+  </div>
+</footer>
+
+<script src="js/script.js"></script>
+<script>
+// BMI calculator & category
+function calcBMI(){
+  const h = parseFloat(document.getElementById('height_cm').value);
+  const w = parseFloat(document.getElementById('weight_kg').value);
+  if(!isNaN(h) && !isNaN(w) && h>0){
+    const m = h/100;
+    const bmi = w/(m*m);
+    const r = Math.round(bmi*10)/10;
+    document.getElementById('bmi').value = r;
+    let cat = r<18.5? 'Underweight' : r<25? 'Normal' : r<30? 'Overweight' : 'Obese';
+    document.getElementById('bmiCat').textContent = cat;
+  }
+}
+['height_cm','weight_kg'].forEach(id=>{
+  const el = document.getElementById(id); if(el) el.addEventListener('input', calcBMI);
+});
+
+// Local reminder (demo)
+const key='myw_reminder_time';
+const rt=document.getElementById('reminderTime');
+if(rt){ rt.value=localStorage.getItem(key)||''; rt.addEventListener('change',()=>localStorage.setItem(key,rt.value)); }
+
+// Daily affirmation
+const afs=["You are stronger than you think.","Small steps make big changes.","Breathe in calm, breathe out stress.","Your feelings are valid.","Progress, not perfection."];
+document.getElementById('affirmation').textContent = afs[new Date().getDate()%afs.length];
+</script>
+<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+</body>
+</html>

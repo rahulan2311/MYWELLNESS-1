@@ -1,0 +1,44 @@
+# Node / npm
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Logs
+*.log
+logs/
+
+# SQLite database (local dev)
+auth-server/auth.sqlite
+auth-server/*.sqlite
+
+# Build outputs
+dist/
+build/
+target/
+bin/
+*.class
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.idea/
+.project
+.classpath
+.settings/
+
+# VS Code (keep curated settings if present)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Environment files
+.env
+*.env
+
+# Static cache
+webapp/.cache/
+
+# Azure local files
+.azure/

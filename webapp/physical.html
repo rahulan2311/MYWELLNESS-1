@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Physical Wellness — MyWellness</title>
+  <link rel="icon" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth-header.js" defer></script>
+  <style>
+    :root{ --violet:#8B5CF6; --violet2:#C4B5FD; --ink:#4C1D95; --muted:#6b7280 }
+    body{background:#F8FAFF}
+    .hero{position:relative;background:linear-gradient(135deg,var(--violet),var(--violet2)); color:#fff; padding:56px 0}
+    .hero h1{font-family:'Poppins',system-ui; font-weight:800; letter-spacing:-.02em; font-size:clamp(36px,6.8vw,72px); line-height:1.05; margin:0}
+    .kpis{display:grid; gap:16px; margin-top:16px}
+    @media(min-width:900px){ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
+    .kpi{background:#fff;border:1px solid #ede9fe;border-radius:14px;box-shadow:0 10px 28px rgba(124,58,237,.12);padding:14px}
+    .kpi .label{color:#6b7280; font-size:13px}
+    .kpi .value{font-weight:800; font-size:24px; color:#1f2937}
+    .bar{height:8px; background:#eee; border-radius:999px; overflow:hidden; margin-top:10px}
+    .bar > i{display:block;height:100%;background:linear-gradient(90deg,#8B5CF6,#C4B5FD)}
+    .tabs{display:flex; gap:10px; margin:22px 0}
+    .tab{border:none; background:#fff; border:1px solid #ede9fe; color:#4C1D95; padding:10px 14px; border-radius:999px; cursor:pointer}
+    .tab.active{background:linear-gradient(135deg,#8B5CF6,#C4B5FD); color:#fff}
+    .card{background:#fff;border:1px solid #eee;border-radius:16px; padding:16px; box-shadow:0 8px 24px rgba(0,0,0,.06)}
+    .grid-2{display:grid; gap:16px}
+    @media(min-width:900px){ .grid-2{grid-template-columns:1.1fr .9fr} }
+    form .row{display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr))}
+    form label{font-size:13px; color:#374151}
+    form input, form select{width:100%; padding:10px; border:1px solid #e5e7eb; border-radius:10px}
+    .btn{display:inline-block; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#8B5CF6,#C4B5FD); color:#fff; border:none; cursor:pointer}
+    .muted{color:#6b7280}
+    .insights li{margin:6px 0}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="MyWellness" />MyWellness</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <span id="userArea"><a class="cta" href="login.html">Login / Signup</a></span>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Physical Wellness</h1>
+      <p class="muted" style="color:#eef;max-width:800px">Track steps, workouts, meals, sleep, and hydration. See progress and get AI tips tailored to you.</p>
+      <div class="kpis" id="kpis">
+        <div class="kpi"><div class="label">Steps (Today)</div><div class="value" id="kpiSteps">0</div><div class="bar"><i style="width:0%" id="barSteps"></i></div></div>
+        <div class="kpi"><div class="label">Calories Burned</div><div class="value" id="kpiCalories">0</div><div class="bar"><i style="width:0%" id="barCalories"></i></div></div>
+        <div class="kpi"><div class="label">Water Intake (ml)</div><div class="value" id="kpiWater">0</div><div class="bar"><i style="width:0%" id="barWater"></i></div></div>
+        <div class="kpi"><div class="label">Sleep (hrs)</div><div class="value" id="kpiSleep">0</div><div class="bar"><i style="width:0%" id="barSleep"></i></div></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <div class="tabs">
+        <button class="tab active" data-tab="fitness">💪 Fitness</button>
+        <button class="tab" data-tab="nutrition">🥗 Nutrition</button>
+        <button class="tab" data-tab="sleep">😴 Sleep</button>
+        <button class="tab" data-tab="hydration">💧 Hydration</button>
+      </div>
+
+      <!-- Fitness -->
+      <section class="grid-2 tabpane" id="pane-fitness">
+        <div class="card">
+          <h3>Log Fitness</h3>
+          <form id="formFitness">
+            <div class="row">
+              <div><label>Date<input type="date" name="log_date" required></label></div>
+              <div><label>Steps<input type="number" name="steps" placeholder="e.g., 6500"></label></div>
+              <div><label>Workout Minutes<input type="number" name="workout_minutes" placeholder="e.g., 30"></label></div>
+              <div><label>Calories Burned<input type="number" step="0.1" name="calories_burned" placeholder="e.g., 220"></label></div>
+            </div>
+            <button class="btn mt-2" type="submit">Save Fitness</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Steps (Last 14 days)</h3>
+          <canvas id="chartSteps" height="140"></canvas>
+        </div>
+      </section>
+
+      <!-- Nutrition -->
+      <section class="grid-2 tabpane" id="pane-nutrition" style="display:none">
+        <div class="card">
+          <h3>Log Nutrition</h3>
+          <form id="formNutrition">
+            <div class="row">
+              <div><label>Date<input type="date" name="log_date" required></label></div>
+              <div><label>Calories<input type="number" name="calories" placeholder="e.g., 1800"></label></div>
+              <div><label>Protein (g)<input type="number" step="0.1" name="protein_g" placeholder="e.g., 90"></label></div>
+              <div><label>Carbs (g)<input type="number" step="0.1" name="carbs_g" placeholder="e.g., 200"></label></div>
+              <div><label>Fat (g)<input type="number" step="0.1" name="fat_g" placeholder="e.g., 60"></label></div>
+            </div>
+            <button class="btn mt-2" type="submit">Save Nutrition</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Calories (Last 14 days)</h3>
+          <canvas id="chartCalories" height="140"></canvas>
+        </div>
+      </section>
+
+      <!-- Sleep -->
+      <section class="grid-2 tabpane" id="pane-sleep" style="display:none">
+        <div class="card">
+          <h3>Log Sleep</h3>
+          <form id="formSleep">
+            <div class="row">
+              <div><label>Date<input type="date" name="log_date" required></label></div>
+              <div><label>Hours<input type="number" step="0.1" name="hours" placeholder="e.g., 7.5"></label></div>
+              <div><label>Quality (1-10)<input type="number" min="1" max="10" name="quality" placeholder="e.g., 7"></label></div>
+            </div>
+            <button class="btn mt-2" type="submit">Save Sleep</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Sleep Hours (Last 14 days)</h3>
+          <canvas id="chartSleep" height="140"></canvas>
+        </div>
+      </section>
+
+      <!-- Hydration -->
+      <section class="grid-2 tabpane" id="pane-hydration" style="display:none">
+        <div class="card">
+          <h3>Log Hydration</h3>
+          <form id="formHydration">
+            <div class="row">
+              <div><label>Date<input type="date" name="log_date" required></label></div>
+              <div><label>Water (ml)<input type="number" name="water_ml" placeholder="e.g., 2000"></label></div>
+            </div>
+            <button class="btn mt-2" type="submit">Save Water</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Water Intake (Last 14 days)</h3>
+          <canvas id="chartWater" height="140"></canvas>
+        </div>
+      </section>
+
+      <!-- Insights -->
+      <section class="card mt-2">
+        <h3>Personalized Insights</h3>
+        <ul class="insights" id="insights"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = (window.API_BASE || 'http://localhost:3000/api');
+    // Auth token if present
+    const AUTH_TOKEN = localStorage.getItem('authToken');
+    if (!AUTH_TOKEN) {
+      // Require login to use physical tracking
+      window.location.href = 'login.html';
+    }
+    // Header user area is handled by js/auth-header.js
+    const todayStr = new Date().toISOString().slice(0,10);
+    document.querySelectorAll('input[type="date"]').forEach(i=> i.value=todayStr);
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        document.querySelectorAll('.tab').forEach(b=> b.classList.remove('active'));
+        btn.classList.add('active');
+        const name = btn.dataset.tab;
+        document.querySelectorAll('.tabpane').forEach(p=> p.style.display = 'none');
+        document.getElementById('pane-'+name).style.display='grid';
+      });
+    });
+
+    // Fetch analytics
+    async function loadAnalytics(days=14){
+      const r = await fetch(`${API_BASE}/physical?action=analytics&days=${days}`, {
+        headers: AUTH_TOKEN ? { 'Authorization': 'Bearer ' + AUTH_TOKEN } : {}
+      });
+      if (r.status === 401 || r.status === 403) { localStorage.removeItem('authToken'); return location.href='login.html'; }
+      const j = await r.json(); if(!j.success) return;
+      const {fitness=[], nutrition=[], sleep=[], hydration=[]} = j;
+      // KPIs use latest (by date)
+      function lastVal(arr, key){ if(!arr.length) return 0; const v = arr[arr.length-1][key]; return v||0; }
+      setKpi('Steps', lastVal(fitness, 'steps'), 10000, 'Steps');
+      setKpi('Calories', Math.round(lastVal(fitness, 'calories_burned')), 500, 'Calories');
+      setKpi('Water', lastVal(hydration, 'water_ml'), 2500, 'Water');
+      setKpi('Sleep', (lastVal(sleep, 'hours')||0).toFixed(1), 8, 'Sleep');
+      // Charts
+      renderLine('chartSteps', fitness.map(x=>x.log_date), fitness.map(x=>x.steps||0), '#8B5CF6');
+      renderLine('chartCalories', nutrition.map(x=>x.log_date), nutrition.map(x=>x.calories||0), '#F59E0B');
+      renderLine('chartSleep', sleep.map(x=>x.log_date), sleep.map(x=>x.hours||0), '#10B981');
+      renderLine('chartWater', hydration.map(x=>x.log_date), hydration.map(x=>x.water_ml||0), '#3B82F6');
+    }
+    function setKpi(kind, value, target, id){
+      const map = {Steps:['kpiSteps','barSteps'], Calories:['kpiCalories','barCalories'], Water:['kpiWater','barWater'], Sleep:['kpiSleep','barSleep']};
+      const [vId,bId] = map[kind];
+      document.getElementById(vId).textContent = value;
+      const p = Math.min(100, Math.round((value/target)*100));
+      document.getElementById(bId).style.width = p+'%';
+    }
+    function renderLine(canvasId, labels, data, color){
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      new Chart(ctx, { type:'line', data:{ labels, datasets:[{ label:'', data, fill:false, borderColor:color, tension:.25 }]}, options:{ plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true } } } });
+    }
+
+    // Forms submitters
+    function postForm(formId, type){
+      const form = document.getElementById(formId);
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const fd = new FormData(form);
+        fd.append('action','log'); fd.append('type', type);
+        const r = await fetch(`${API_BASE}/physical`, {
+          method:'POST',
+          headers: AUTH_TOKEN ? { 'Authorization': 'Bearer ' + AUTH_TOKEN, 'Content-Type': 'application/x-www-form-urlencoded' } : { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(fd)
+        });
+        if (r.status === 401 || r.status === 403) { localStorage.removeItem('authToken'); return location.href='login.html'; }
+        const j = await r.json();
+        alert(j.success? 'Saved!':'Failed to save');
+        if (j.success) loadAnalytics();
+      });
+    }
+    postForm('formFitness','fitness');
+    postForm('formNutrition','nutrition');
+    postForm('formSleep','sleep');
+    postForm('formHydration','hydration');
+
+    // Insights
+    async function loadInsights(){
+      const r = await fetch(`${API_BASE}/physical?action=insights&days=14`, {
+        headers: AUTH_TOKEN ? { 'Authorization': 'Bearer ' + AUTH_TOKEN } : {}
+      });
+      if (r.status === 401 || r.status === 403) { localStorage.removeItem('authToken'); return location.href='login.html'; }
+      const j = await r.json();
+      const ul = document.getElementById('insights'); ul.innerHTML='';
+      if (j.success && Array.isArray(j.insights)){
+        j.insights.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); });
+      }
+    }
+
+    loadAnalytics();
+    loadInsights();
+  </script>
+</body>
+</html>
